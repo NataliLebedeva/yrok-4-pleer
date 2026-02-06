@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Audio Player Editor</title>
+  <style>
+    :root{
+      --bg: #0b0b10;
+      --panel: rgba(255,255,255,.06);
+      --stroke: rgba(255,255,255,.10);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --accent: #ff7ab8;
+      --radius: 18px;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background: radial-gradient(900px 500px at 20% 0%, rgba(255,122,184,.18), transparent 60%),
+                  radial-gradient(900px 500px at 80% 20%, rgba(120,200,255,.16), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .wrap{
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 18px;
+      display:grid;
+      gap: 16px;
+      grid-template-columns: 420px 1fr;
+    }
+    @media (max-width: 980px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+    .card{
+      background: var(--panel);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      padding: 14px;
+      backdrop-filter: blur(10px);
+    }
+    h1{
+      font-size: 18px;
+      margin: 0 0 8px;
+      letter-spacing: .2px;
+    }
+    .sub{
+      margin:0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .grid{
+      display:grid;
+      gap: 10px;
+    }
+    label{
+      font-size: 12px;
+      color: var(--muted);
+      display:block;
+      margin-bottom: 6px;
+    }
+    input, select, textarea{
+      width:100%;
+      box-sizing:border-box;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      padding: 10px 10px;
+      outline: none;
+    }
+    textarea{ min-height: 110px; resize: vertical; }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btnRow{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    button{
+      appearance:none;
+      border:0;
+      border-radius: 999px;
+      padding: 10px 12px;
+      cursor:pointer;
+      font-weight: 700;
+      color: #0b0b10;
+      background: var(--accent);
+    }
+    button.secondary{
+      color: var(--text);
+      background: rgba(255,255,255,.10);
+      border: 1px solid var(--stroke);
+    }
+    .preview{
+      height: 520px;
+      border-radius: var(--radius);
+      overflow:hidden;
+      border: 1px solid var(--stroke);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position: relative;
+    }
+    .preview iframe{
+      width: 100%;
+      height: 100%;
+      border:0;
+      background: transparent;
+    }
+    .codeBox{
+      margin-top: 12px;
+      display:none;
+    }
+    .codeBox.show{ display:block; }
+    .hint{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    .pill{
+      display:inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Редактор аудиоплеера <span class="pill">Genially</span></h1>
+      <p class="sub">
+        Настрой внешний вид, язык и источник треков (папка GitHub).
+        Справа — предпросмотр. Кнопка «Получить код» выдаст вставку.
+      </p>
+
+      <div class="grid">
+        <div class="row">
+          <div>
+            <label>Язык интерфейса</label>
+            <select id="lang">
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div>
+            <label>Ширина плеера (px)</label>
+            <input id="width" type="number" min="240" max="520" value="320" />
+          </div>
+        </div>
+
+        <div>
+          <label>Картинка в плеере (URL)</label>
+          <input id="image" placeholder="https://.../cover.jpg" />
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Цвет корпуса (верх)</label>
+            <input id="bg1" type="text" value="rgba(160, 120, 190, .92)" />
+          </div>
+          <div>
+            <label>Цвет корпуса (низ)</label>
+            <input id="bg2" type="text" value="rgba(130, 90, 170, .92)" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Цвет экрана (верх)</label>
+            <input id="screen1" type="text" value="rgba(140, 220, 255, 1)" />
+          </div>
+          <div>
+            <label>Цвет экрана (низ)</label>
+            <input id="screen2" type="text" value="rgba(90, 190, 245, 1)" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Акцент (кнопки/прогресс)</label>
+            <input id="accent" type="text" value="rgba(245, 120, 180, 1)" />
+          </div>
+          <div>
+            <label>Обводка</label>
+            <input id="stroke" type="text" value="rgba(110, 60, 140, 1)" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label><input id="shuffle" type="checkbox" /> Старт с рандомом</label>
+          </div>
+          <div>
+            <label><input id="autoplay" type="checkbox" /> Автовоспроизведение</label>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px; background: rgba(255,255,255,.04);">
+          <div style="font-weight:800; margin-bottom:8px;">Источник треков: GitHub папка</div>
+          <div class="row">
+            <div>
+              <label>Owner</label>
+              <input id="owner" placeholder="NataliLebedeva" />
+            </div>
+            <div>
+              <label>Repo</label>
+              <input id="repo" placeholder="urok-4-pleer" value="urok-4-pleer" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Путь к папке</label>
+              <input id="path" placeholder="audio" value="audio" />
+            </div>
+            <div>
+              <label>Ветка (branch)</label>
+              <input id="branch" placeholder="main" value="main" />
+            </div>
+          </div>
+
+          <div class="hint">
+            Плеер загрузит файлы из папки через GitHub API (репозиторий должен быть публичный).
+            Поддержка: mp3/ogg/wav/m4a.
+          </div>
+        </div>
+
+        <div>
+          <label>Запасной вариант: вручную список треков (JSON) — если не хочешь GitHub</label>
+          <textarea id="tracks" placeholder='[{"title":"Track 1","src":"https://.../1.mp3"}]'></textarea>
+        </div>
+
+        <div class="btnRow">
+          <button id="apply" type="button">Обновить предпросмотр</button>
+          <button id="getCode" class="secondary" type="button">Получить код</button>
+          <button id="copy" class="secondary" type="button">Скопировать код</button>
+        </div>
+
+        <div id="codeBox" class="codeBox">
+          <label>Код для вставки (iframe — рекомендовано для Genially)</label>
+          <textarea id="code" readonly></textarea>
+
+          <div class="hint">
+            Если Genially в вашем случае разрешает inline-скрипты — ниже будет ещё и “INLINE” код.
+          </div>
+
+          <label style="margin-top:10px;">INLINE (может быть заблокирован Genially)</label>
+          <textarea id="codeInline" readonly></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>Предпросмотр</h1>
+      <p class="sub">Плеер ниже — это ваш `player.html` с конфигом из редактора.</p>
+
+      <div class="preview">
+        <iframe id="frame" title="preview"></iframe>
+      </div>
+
+      <p class="hint">
+        Совет: для Genially почти всегда лучше вставлять через iframe на GitHub Pages.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+
+    function safeJsonParse(s){
+      if(!s.trim()) return null;
+      try { return JSON.parse(s); } catch(e){ return null; }
+    }
+
+    function makeCfg(){
+      const tracks = safeJsonParse($("tracks").value) || undefined;
+
+      return {
+        lang: $("lang").value,
+        width: ($("width").value || 320) + "px",
+        image: $("image").value.trim() || undefined,
+        bg1: $("bg1").value.trim(),
+        bg2: $("bg2").value.trim(),
+        screen1: $("screen1").value.trim(),
+        screen2: $("screen2").value.trim(),
+        accent: $("accent").value.trim(),
+        stroke: $("stroke").value.trim(),
+        shuffle: $("shuffle").checked,
+        autoplay: $("autoplay").checked,
+        github: {
+          owner: $("owner").value.trim(),
+          repo: $("repo").value.trim(),
+          path: $("path").value.trim(),
+          branch: $("branch").value.trim()
+        },
+        tracks
+      };
+    }
+
+    function makeUrl(cfg){
+      const cfgStr = encodeURIComponent(JSON.stringify(cfg));
+      // player.html должен лежать рядом с editor.html
+      return "player.html?cfg=" + cfgStr;
+    }
+
+    function updatePreview(){
+      const cfg = makeCfg();
+      $("frame").src = makeUrl(cfg);
+    }
+
+    function makeEmbedCode(){
+      const cfg = makeCfg();
+      const cfgStr = encodeURIComponent(JSON.stringify(cfg));
+
+      // 1) iframe на GitHub Pages (вы потом замените BASE на ваш Pages URL)
+      // пример BASE: https://NataliLebedeva.github.io/urok-4-pleer/
+      const base = "https://<YOUR_GITHUB_USERNAME>.github.io/urok-4-pleer/";
+      const iframeCode =
+`<iframe
+  src="${base}player.html?cfg=${cfgStr}"
+  style="width: 360px; height: 560px; border: 0; background: transparent;"
+  allow="autoplay"
+  loading="lazy"
+></iframe>`;
+
+      // 2) INLINE (если Genially не режет скрипты)
+      const inlineCode =
+`<div style="width:360px;height:560px;">
+  <iframe
+    srcdoc="${escapeHtml(makePlayerSrcdoc(cfg))}"
+    style="width:100%;height:100%;border:0;background:transparent;"
+    allow="autoplay"
+  ></iframe>
+</div>`;
+
+      return { iframeCode, inlineCode };
+    }
+
+    // Делаем srcdoc: просто подгружаем ваш player.html через URL нельзя,
+    // поэтому вставляем “минимальный” bootstrap, который редиректит на player с cfg
+    function makePlayerSrcdoc(cfg){
+      const cfgStr = encodeURIComponent(JSON.stringify(cfg));
+      return `<!doctype html><html><head><meta charset="utf-8"/></head>
+<body style="margin:0;background:transparent;">
+<script>
+location.href = "player.html?cfg=${cfgStr}";
+<\/script>
+</body></html>`;
+    }
+
+    function escapeHtml(s){
+      return s
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;");
+    }
+
+    $("apply").addEventListener("click", updatePreview);
+
+    $("getCode").addEventListener("click", ()=>{
+      const { iframeCode, inlineCode } = makeEmbedCode();
+      $("code").value = iframeCode;
+      $("codeInline").value = inlineCode;
+      $("codeBox").classList.add("show");
+    });
+
+    $("copy").addEventListener("click", async ()=>{
+      const box = $("codeBox").classList.contains("show") ? $("code") : null;
+      const txt = box ? box.value : "";
+      if(!txt) return;
+      try{
+        await navigator.clipboard.writeText(txt);
+        $("copy").textContent = "Скопировано ✓";
+        setTimeout(()=> $("copy").textContent = "Скопировать код", 1100);
+      }catch(e){}
+    });
+
+    // первый рендер
+    updatePreview();
+  </script>
+</body>
+</html>
